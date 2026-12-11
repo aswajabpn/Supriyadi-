@@ -1,0 +1,2173 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<title>SUPRIYADI — FLIGHT ENGINE</title>
+
+<style>
+:root {
+  --bg:#101318;
+  --panel:#191e26;
+  --panel2:#222936;
+  --line:#343d4b;
+  --text:#e7edf5;
+  --muted:#8b98aa;
+  --blue:#2879ed;
+  --green:#16a36a;
+  --red:#dc4444;
+  --yellow:#e8b64a;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+html,body {
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial, sans-serif;
+  font-size:12px;
+}
+
+button,select {
+  background:#29313e;
+  color:white;
+  border:1px solid #424d5e;
+  padding:6px 9px;
+  border-radius:3px;
+  cursor:pointer;
+  font-size:11px;
+}
+
+button:hover { background:#37465b; }
+
+button.primary {
+  background:#1765c8;
+  border-color:#3886ed;
+}
+
+button.green {
+  background:#087e50;
+}
+
+button.red {
+  background:#8f2525;
+}
+
+.app {
+  width:100%;
+  height:100%;
+  min-width:980px;
+  min-height:560px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* TOPBAR */
+
+.topbar {
+  height:37px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 12px;
+  background:#191e26;
+  border-bottom:1px solid var(--line);
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.logo {
+  width:21px;
+  height:21px;
+  background:linear-gradient(135deg,#2585ff,#653bce);
+  display:grid;
+  place-items:center;
+  border-radius:3px;
+  font-weight:900;
+}
+
+.status {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:var(--muted);
+  font-family:monospace;
+  font-size:10px;
+}
+
+.dot {
+  display:inline-block;
+  width:7px;
+  height:7px;
+  background:#777;
+  border-radius:50%;
+  margin-right:4px;
+}
+
+.dot.live { background:#22c55e; }
+
+/* TOOLBAR */
+
+.toolbar {
+  height:38px;
+  flex-shrink:0;
+  background:var(--panel2);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 9px;
+  gap:10px;
+}
+
+.tools {
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+.toolbar-title {
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1px;
+  font-weight:bold;
+}
+
+/* WORKSPACE */
+
+.workspace {
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:185px minmax(0,1fr) 220px;
+  grid-template-rows:minmax(0,1fr) 155px;
+  gap:3px;
+  padding:3px;
+}
+
+.panel {
+  min-width:0;
+  min-height:0;
+  background:var(--panel);
+  border:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+.panel-header {
+  height:26px;
+  flex-shrink:0;
+  padding:0 9px;
+  background:var(--panel2);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:#aeb9c9;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:.6px;
+}
+
+.panel-body {
+  flex:1;
+  overflow:auto;
+  padding:9px;
+}
+
+.small {
+  font-size:10px;
+  color:var(--muted);
+}
+
+.node {
+  padding:8px 6px;
+  border-bottom:1px solid #29313c;
+  color:#c3ccda;
+  display:flex;
+  justify-content:space-between;
+  gap:4px;
+}
+
+.node.active {
+  background:#203c60;
+  color:white;
+  border-left:2px solid var(--blue);
+}
+
+.tag {
+  color:#4ade80;
+  font-family:monospace;
+  font-size:9px;
+}
+
+/* CENTRAL VIEWPORT */
+
+.center {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+}
+
+.dual {
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:3px;
+}
+
+.viewport {
+  position:relative;
+  min-width:0;
+  min-height:0;
+  background:#080b10;
+  overflow:hidden;
+  border:1px solid #343d4b;
+}
+
+.viewport-header {
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:27px;
+  background:rgba(12,16,23,.9);
+  border-bottom:1px solid #374151;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 9px;
+  z-index:5;
+  font-size:10px;
+  font-weight:bold;
+  color:#cbd5e1;
+}
+
+#video,#handCanvas {
+  position:absolute;
+  width:100%;
+  height:100%;
+  inset:0;
+}
+
+#video {
+  object-fit:contain;
+  background:#050608;
+  transform:scaleX(-1);
+}
+
+#handCanvas {
+  pointer-events:none;
+}
+
+#simCanvas {
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+.overlay {
+  position:absolute;
+  left:8px;
+  bottom:8px;
+  z-index:5;
+  padding:7px;
+  background:rgba(0,0,0,.65);
+  color:#a5f3fc;
+  font:10px monospace;
+  line-height:1.6;
+  pointer-events:none;
+}
+
+#gestureDisplay {
+  position:absolute;
+  right:8px;
+  top:36px;
+  z-index:5;
+  padding:7px 10px;
+  background:rgba(0,0,0,.75);
+  border:1px solid #3b82f6;
+  color:#60a5fa;
+  font-weight:bold;
+  font-size:11px;
+}
+
+.camera-placeholder {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  color:#8491a3;
+  background:#0a0d12;
+  text-align:center;
+  padding:15px;
+}
+
+.camera-placeholder b {
+  font-size:13px;
+  color:#dbeafe;
+}
+
+/* INSPECTOR */
+
+.section {
+  border:1px solid var(--line);
+  margin-bottom:8px;
+  background:#202630;
+}
+
+.section-title {
+  background:#29313e;
+  padding:6px;
+  color:#aebdd0;
+  font-weight:bold;
+  font-size:10px;
+}
+
+.section-body {
+  padding:7px;
+}
+
+.info-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:5px;
+  margin:7px 0;
+  color:#b6c2d2;
+}
+
+.value {
+  color:#4ade80;
+  font-family:monospace;
+  font-size:10px;
+}
+
+/* BOTTOM DOCK */
+
+.dock {
+  grid-column:1 / 4;
+}
+
+.tabs {
+  height:26px;
+  display:flex;
+  gap:3px;
+  background:#222936;
+  padding:3px 5px 0;
+  flex-shrink:0;
+}
+
+.tab {
+  padding:4px 9px;
+  color:#9ba8ba;
+  background:#131820;
+  border:1px solid var(--line);
+  border-bottom:none;
+  font-size:10px;
+}
+
+.tab.active {
+  color:white;
+  border-top:2px solid var(--blue);
+  background:#191e26;
+}
+
+.tab-content {
+  display:none;
+  flex:1;
+  overflow:auto;
+  padding:8px 10px;
+  background:#0d1118;
+  font:10px/1.6 monospace;
+  color:#a8b5c7;
+  white-space:pre-wrap;
+}
+
+.tab-content.active { display:block; }
+
+.dock-inner {
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+
+/* FOOTER */
+
+.footer {
+  height:22px;
+  flex-shrink:0;
+  background:#151a22;
+  border-top:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 9px;
+  color:#7f8da0;
+  font:9px monospace;
+}
+
+@media(max-width:1000px) {
+  .workspace {
+    grid-template-columns:145px minmax(0,1fr) 175px;
+  }
+}
+
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- TOPBAR -->
+
+<header class="topbar">
+
+  <div class="brand">
+    <div class="logo">S</div>
+    SUPRIYADI
+    <span class="small"> Lahh </span>
+  </div>
+
+  <div class="status">
+    <span><i class="dot" id="camDot"></i> KAMERA</span>
+    <span><i class="dot" id="simDot"></i> SIMULATOR</span>
+    <span id="fps">EFPEES: 0</span>
+    <span>WEBGL 2.0</span>
+  </div>
+
+</header>
+
+<!-- TOOLBAR -->
+
+<div class="toolbar">
+
+  <div class="tools">
+    <span class="toolbar-title">FLIGHT CONTROL</span>
+    <button id="startCam" class="primary">START CAMERA</button>
+    <button id="stopCam">STOP</button>
+    <button id="startSim" class="green">START FLIGHT</button>
+    <button id="reset">RESET</button>
+  </div>
+
+  <div class="tools">
+    <button id="soundBtn">SOUND: ON</button>
+    <button id="landscape">LANDSCAPE</button>
+    <button id="fullscreen">FULLSCREEN</button>
+  </div>
+
+</div>
+
+<!-- WORKSPACE -->
+
+<main class="workspace">
+
+<!-- HIERARCHY -->
+
+<aside class="panel">
+
+  <div class="panel-header">
+    <span>HIERARCHY</span>
+    <span>SCENE 01</span>
+  </div>
+
+  <div class="panel-body">
+
+    <div class="node active">
+      <span>▼ Flight Engine</span>
+      <span class="tag">ROOT</span>
+    </div>
+
+    <div class="node">
+      <span> ├ N250 Aircraft</span>
+      <span class="tag">3D</span>
+    </div>
+
+    <div class="node">
+      <span> ├ Fuselage</span>
+      <span class="tag">MESH</span>
+    </div>
+
+    <div class="node">
+      <span> ├ Wings</span>
+      <span class="tag">MESH</span>
+    </div>
+
+    <div class="node">
+      <span> ├ Engines</span>
+      <span class="tag">PROP</span>
+    </div>
+
+    <div class="node">
+      <span> ├ Tail</span>
+      <span class="tag">MESH</span>
+    </div>
+
+    <div class="node">
+      <span> ├ Chase Camera</span>
+      <span class="tag">CAM</span>
+    </div>
+
+    <div class="node">
+      <span> └ Environment</span>
+      <span class="tag">WORLD</span>
+    </div>
+
+    <br>
+
+    <div class="section">
+      <div class="section-title">INPUT SYSTEM</div>
+      <div class="section-body">
+        <div class="info-row">
+          <span>Hand Tracker</span>
+          <span class="value" id="handStatus">IDLE</span>
+        </div>
+        <div class="info-row">
+          <span>Landmarks</span>
+          <span class="value" id="landmarkCount">0/21</span>
+        </div>
+        <div class="info-row">
+          <span>Gesture</span>
+          <span class="value" id="gesture">NONE</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">ENGINE</div>
+      <div class="section-body">
+        <div class="info-row">
+          <span>Physics</span><span class="value">ACTIVE</span>
+        </div>
+        <div class="info-row">
+          <span>Renderer</span><span class="value">THREE.JS</span>
+        </div>
+        <div class="info-row">
+          <span>Audio</span><span class="value" id="audioState">READY</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</aside>
+
+<!-- CENTRAL VIEWPORT -->
+
+<section class="panel center">
+
+  <div class="panel-header">
+    <span>DUAL VIEWPORT / FLIGHT SIMULATION</span>
+    <span id="simState">EDIT MODE</span>
+  </div>
+
+  <div class="dual">
+
+    <!-- CAMERA VIEW -->
+
+    <div class="viewport">
+
+      <div class="viewport-header">
+        <span>CAMERA / HAND TRACKER</span>
+        <span id="cameraRes">NO SIGNAL</span>
+      </div>
+
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="handCanvas"></canvas>
+
+      <div class="camera-placeholder" id="camPlaceholder">
+        <b>HAND TRACKING VIEWPORT</b>
+        <span>Camera belum diaktifkan.</span>
+        <span>Klik START CAMERA untuk memulai.</span>
+        <span class="small">Processing lokal di browser.</span>
+      </div>
+
+      <div class="overlay" id="cameraHud">
+        TRACKER: STANDBY
+        <br>HAND: NOT DETECTED
+        <br>MODEL: MEDIAPIPE HAND
+      </div>
+
+      <div id="gestureDisplay">WAITING INPUT</div>
+
+    </div>
+
+    <!-- SIMULATOR VIEW -->
+
+    <div class="viewport">
+
+      <div class="viewport-header">
+        <span>FLIGHT N250</span>
+        <span id="altitude">ALT: 48 M</span>
+      </div>
+
+      <canvas id="simCanvas"></canvas>
+
+      <div class="overlay" id="flightHud">
+        SPEED: 26 KT
+        <br>ALTITUDE: 48 M
+        <br>HEADING: 000°
+        <br>CONTROL: IDLE
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- INSPECTOR -->
+
+<aside class="panel">
+
+  <div class="panel-header">
+    <span>INSPECTOR</span>
+    <span>AIRCRAFT</span>
+  </div>
+
+  <div class="panel-body">
+
+    <div class="section">
+      <div class="section-title">FLIGHT TELEMETRY</div>
+      <div class="section-body">
+
+        <div class="info-row">
+          <span>Percepatan</span>
+          <span class="value" id="speedVal">26</span>
+        </div>
+
+        <div class="info-row">
+          <span>Ketinggian</span>
+          <span class="value" id="altVal">48</span>
+        </div>
+
+        <div class="info-row">
+          <span>Heading</span>
+          <span class="value" id="headingVal">0°</span>
+        </div>
+
+        <div class="info-row">
+          <span>Pitch</span>
+          <span class="value" id="pitchVal">0°</span>
+        </div>
+
+        <div class="info-row">
+          <span>Roll</span>
+          <span class="value" id="rollVal">0°</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">HAND INPUT MAPPING</div>
+      <div class="section-body">
+
+        <div class="info-row">
+          <span>Indeks</span>
+          <span class="value">FORWARD</span>
+        </div>
+
+        <div class="info-row">
+          <span>Open Palm</span>
+          <span class="value">CLIMB</span>
+        </div>
+
+        <div class="info-row">
+          <span>Fist</span>
+          <span class="value">DESCEND</span>
+        </div>
+
+        <div class="info-row">
+          <span>Pinky</span>
+          <span class="value">LEFT</span>
+        </div>
+
+        <div class="info-row">
+          <span>Thumb</span>
+          <span class="value">RIGHT</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">FLIGHT PARAMETERS</div>
+      <div class="section-body">
+
+        <div class="info-row">
+          <span>Max Speed</span>
+          <span class="value">68 KT</span>
+        </div>
+
+        <div class="info-row">
+          <span>Min Speed</span>
+          <span class="value">8 KT</span>
+        </div>
+
+        <div class="info-row">
+          <span>Max Altitude</span>
+          <span class="value">200 M</span>
+        </div>
+
+        <div class="info-row">
+          <span>Camera</span>
+          <span class="value">CHASE</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</aside>
+
+<!-- BOTTOM DOCK -->
+
+<section class="panel dock">
+
+  <div class="panel-header">
+    <div class="tabs">
+      <button class="tab active" data-tab="console">CONSOLE</button>
+      <button class="tab" data-tab="guide">CONTROL GUIDE</button>
+      <button class="tab" data-tab="system">SYSTEM</button>
+      <button class="tab" data-tab="audio">AUDIO</button>
+    </div>
+    <span>SUPRIYADI</span>
+  </div>
+
+  <div class="dock-inner">
+
+    <pre class="tab-content active" id="console"></pre>
+
+    <div class="tab-content" id="guide">
+GESTUR TANGAN
+
+01. INDEX FINGER
+    Telunjuk menunjuk ke atas.
+    COMMAND: FORWARD
+
+02. OPEN PALM
+    Seluruh lima jari terbuka.
+    COMMAND: CLIMB
+
+03. FIST
+    Semua jari mengepal.
+    COMMAND: DESCEND
+
+04. PINKY
+    Hanya jari kelingking terbuka.
+    COMMAND: TURN LEFT
+
+05. THUMB
+    Hanya jempol terbuka.
+    COMMAND: TURN RIGHT
+
+
+    </div>
+
+    <pre class="tab-content" id="system">
+ENGINE: SUPRIYADI FLIGHT ENGINE
+HAND TRACKER: MEDIAPIPE
+MODEL: IPTN N250 PROTOTYPE
+    </pre>
+
+    <pre class="tab-content" id="audio">
+AUDIO COMMAND SYSTEM
+
+FORWARD     -> "Maju"
+CLIMB       -> "Naik"
+DESCEND     -> "Turun"
+TURN LEFT   -> "Belok kiri"
+TURN RIGHT  -> "Belok kanan"
+
+Suara hanya diputar ketika perintah berubah.
+    </pre>
+
+  </div>
+
+</section>
+
+</main>
+
+<footer class="footer">
+  <span>SUPRIYADI</span>
+  <span>AMBALABU</span>
+</footer>
+
+</div>
+
+<script type="module">
+
+// ======================================================
+// 1. IMPORT
+// ======================================================
+
+import * as THREE from "three";
+
+import {
+  FilesetResolver,
+  HandLandmarker
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+// ======================================================
+// 2. DOM
+// ======================================================
+
+const $ = id => document.getElementById(id);
+
+const video = $("video");
+const canvas = $("handCanvas");
+const ctx = canvas.getContext("2d");
+
+const simCanvas = $("simCanvas");
+
+const consoleEl = $("console");
+
+function log(msg) {
+  const time = new Date().toLocaleTimeString();
+  consoleEl.textContent +=
+    `\n[${time}] ${msg}`;
+
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+
+// ======================================================
+// 3. AUDIO ENGINE
+// ======================================================
+
+let soundEnabled = true;
+let lastSpoken = "";
+let lastSpeechTime = 0;
+
+function speak(command) {
+
+  if (!soundEnabled || !command) return;
+
+  const names = {
+    FORWARD: "Maju",
+    CLIMB: "Naik",
+    DESCEND: "Turun",
+    LEFT: "Belok kiri",
+    RIGHT: "Belok kanan",
+    IDLE: ""
+  };
+
+  const phrase = names[command];
+
+  if (!phrase) return;
+
+  const now = performance.now();
+
+  if (
+    command === lastSpoken &&
+    now - lastSpeechTime < 1300
+  ) return;
+
+  lastSpoken = command;
+  lastSpeechTime = now;
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(phrase);
+
+  utterance.lang = "id-ID";
+  utterance.rate = 1.05;
+  utterance.pitch = 1;
+
+  speechSynthesis.speak(utterance);
+
+  $("audioState").textContent = "PLAYING";
+}
+
+$("soundBtn").onclick = () => {
+
+  soundEnabled = !soundEnabled;
+
+  $("soundBtn").textContent =
+    soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+
+  if (!soundEnabled) speechSynthesis.cancel();
+
+  log("Audio " + (soundEnabled ? "enabled" : "disabled"));
+};
+
+// ======================================================
+// 4. THREE JS SIMULATOR
+// ======================================================
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x87ceeb);
+
+scene.fog = new THREE.FogExp2(
+  0xbbe6fd,
+  0.0011
+);
+
+const camera = new THREE.PerspectiveCamera(
+  60, 1, 0.2, 1600
+);
+
+const renderer = new THREE.WebGLRenderer({
+  canvas: simCanvas,
+  antialias: true
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+scene.add(new THREE.HemisphereLight(
+  0xe0f2fe, 0x334155, 1.3
+));
+
+const sun = new THREE.DirectionalLight(
+  0xffffff, 2
+);
+
+sun.position.set(140, 220, 110);
+sun.castShadow = true;
+scene.add(sun);
+
+// SKY
+
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(950, 24, 16),
+  new THREE.MeshBasicMaterial({
+    color: 0x70c7f5,
+    side: THREE.BackSide
+  })
+);
+
+scene.add(sky);
+
+// ======================================================
+// 5. WORLD
+// ======================================================
+
+const CITY_R = 230;
+
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(CITY_R, 64)
+    .rotateX(-Math.PI / 2),
+
+  new THREE.MeshStandardMaterial({
+    color: 0x263b39,
+    roughness: 0.9
+  })
+);
+
+ground.receiveShadow = true;
+scene.add(ground);
+
+const sea = new THREE.Mesh(
+  new THREE.RingGeometry(
+    CITY_R,
+    920,
+    64
+  ).rotateX(-Math.PI / 2),
+
+  new THREE.MeshStandardMaterial({
+    color: 0x0284c7,
+    roughness: 0.35
+  })
+);
+
+sea.position.y = -0.2;
+scene.add(sea);
+
+// CITY
+
+const colliders = [];
+
+let seed = 101;
+
+function rnd() {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+}
+
+const buildingColors = [
+  0x475569,
+  0x64748b,
+  0x3b82f6,
+  0x0ea5e9,
+  0x94a3b8,
+  0x334155
+];
+
+for (let x = -180; x <= 180; x += 36) {
+
+  for (let z = -180; z <= 180; z += 36) {
+
+    const dist = Math.hypot(x, z);
+
+    if (
+      dist < 35 ||
+      dist > CITY_R - 22 ||
+      rnd() < 0.22
+    ) continue;
+
+    const w = 12 + rnd() * 10;
+    const d = 12 + rnd() * 10;
+    const h = 14 + rnd() * 56;
+
+    const building = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+
+      new THREE.MeshStandardMaterial({
+        color: buildingColors[
+          Math.floor(rnd() * buildingColors.length)
+        ],
+        roughness: 0.65
+      })
+    );
+
+    building.position.set(x, h / 2, z);
+    building.castShadow = true;
+    building.receiveShadow = true;
+
+    scene.add(building);
+
+    colliders.push({
+      minX: x - w / 2,
+      maxX: x + w / 2,
+      minZ: z - d / 2,
+      maxZ: z + d / 2,
+      h
+    });
+
+  }
+}
+
+// ======================================================
+// 6. N250 AIRCRAFT MODEL
+// ======================================================
+
+const planeRoot = new THREE.Group();
+scene.add(planeRoot);
+
+const propellers = [];
+
+const MAT = {
+
+  body: new THREE.MeshStandardMaterial({
+    color: 0xf2f2f2,
+    metalness: 0.35,
+    roughness: 0.4
+  }),
+
+  wing: new THREE.MeshStandardMaterial({
+    color: 0xe0e0e0,
+    metalness: 0.4,
+    roughness: 0.4
+  }),
+
+  stripe: new THREE.MeshStandardMaterial({
+    color: 0xd32f2f
+  }),
+
+  glass: new THREE.MeshStandardMaterial({
+    color: 0x1e3c72,
+    metalness: 0.7,
+    roughness: 0.15,
+    side: THREE.DoubleSide
+  }),
+
+  engine: new THREE.MeshStandardMaterial({
+    color: 0x555555,
+    metalness: 0.8,
+    roughness: 0.25
+  }),
+
+  prop: new THREE.MeshStandardMaterial({
+    color: 0x222222,
+    metalness: 0.7
+  }),
+
+  tail: new THREE.MeshStandardMaterial({
+    color: 0xd32f2f,
+    metalness: 0.3
+  })
+};
+
+const assembly = new THREE.Group();
+
+const SPEC = {
+  L: 26.3,
+  b: 28,
+  H: 8.37,
+  taper: 0.42,
+  rootZ: 1.45
+};
+
+const rootChord =
+  (2 * 65) / (28 * (1 + SPEC.taper));
+
+const tipChord = rootChord * SPEC.taper;
+
+function chordAt(y) {
+  return rootChord -
+    (rootChord - tipChord) * Math.abs(y) / 14;
+}
+
+function wingX(y) {
+  return 10.8 + Math.abs(y) * Math.tan(
+    THREE.MathUtils.degToRad(3.5)
+  );
+}
+
+// FUSELAGE
+
+function radiusAt(x) {
+
+  if (x <= 4.2) {
+
+    const t = x / 4.2;
+
+    const r = Math.pow(
+      1 - Math.pow(1 - t, 2),
+      0.75
+    );
+
+    return [
+      1.45 * r,
+      1.55 * r
+    ];
+  }
+
+  if (x <= 18.5) return [1.45, 1.55];
+
+  const t = (x - 18.5) / (26.3 - 18.5);
+
+  return [
+    1.45 * Math.pow(1 - t, 0.85),
+    1.55 * Math.pow(1 - t, 0.85)
+  ];
+}
+
+{
+
+  const positions = [];
+  const indices = [];
+
+  const SEG = 48;
+  const RING = 24;
+
+  for (let i = 0; i <= SEG; i++) {
+
+    const x = i / SEG * SPEC.L;
+    const [ry, rz] = radiusAt(x);
+
+    for (let j = 0; j <= RING; j++) {
+
+      const a = j / RING * Math.PI * 2;
+
+      positions.push(
+        x,
+        Math.cos(a) * ry,
+        Math.sin(a) * rz
+      );
+    }
+  }
+
+  for (let i = 0; i < SEG; i++) {
+
+    for (let j = 0; j < RING; j++) {
+
+      const a = i * (RING + 1) + j;
+      const b = a + 1;
+      const c = a + RING + 1;
+      const d = c + 1;
+
+      indices.push(a,c,b,b,c,d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+
+  geo.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions,3)
+  );
+
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+
+  const mesh = new THREE.Mesh(geo,MAT.body);
+
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+
+  assembly.add(mesh);
+}
+
+// NOSE
+
+const nose = new THREE.Mesh(
+  new THREE.ConeGeometry(1.45,4.2,24),
+  new THREE.MeshStandardMaterial({
+    color:0x242424,
+    metalness:0.5
+  })
+);
+
+nose.rotation.z = -Math.PI/2;
+nose.position.x = 2.1;
+assembly.add(nose);
+
+// COCKPIT
+
+const cockpit = new THREE.Mesh(
+  new THREE.SphereGeometry(1,24,16),
+  MAT.glass
+);
+
+cockpit.scale.set(1.6,0.85,0.72);
+cockpit.rotation.x = Math.PI/2;
+cockpit.position.set(3.6,0,0.95);
+
+assembly.add(cockpit);
+
+// WINDOWS
+
+for (let i=0;i<12;i++) {
+
+  for (const side of [-1,1]) {
+
+    const windowMesh = new THREE.Mesh(
+      new THREE.CircleGeometry(0.18,12),
+      MAT.glass
+    );
+
+    windowMesh.position.set(
+      7+i*0.85,
+      side*1.46,
+      0.3
+    );
+
+    windowMesh.rotation.y = side*Math.PI/2;
+
+    assembly.add(windowMesh);
+  }
+}
+
+// WINGS
+
+function createWing(sign) {
+
+  const positions=[];
+  const indices=[];
+
+  const N=24;
+  const R=20;
+
+  for(let i=0;i<=N;i++){
+
+    const y=i/N*14;
+    const chord=chordAt(y);
+    const x=wingX(y);
+    const z=1.45+
+      Math.max(0,y-3.5)*Math.tan(
+        THREE.MathUtils.degToRad(1.5)
+      );
+
+    for(let j=0;j<R;j++){
+
+      const a=j/R*Math.PI*2;
+      const xi=(Math.cos(a)+1)/2;
+
+      const thick=0.17*5*(
+        0.2969*Math.sqrt(xi)
+        -0.126*xi
+        -0.3516*xi**2
+        +0.2843*xi**3
+        -0.1015*xi**4
+      );
+
+      positions.push(
+        x+xi*chord,
+        sign*y,
+        z+Math.sin(a)*thick*chord
+      );
+    }
+  }
+
+  for(let i=0;i<N;i++){
+
+    for(let j=0;j<R;j++){
+
+      const a=i*R+j;
+      const b=i*R+(j+1)%R;
+
+      indices.push(
+        a,a+R,b,
+        b,a+R,b+R
+      );
+    }
+  }
+
+  const geo=new THREE.BufferGeometry();
+
+  geo.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions,3)
+  );
+
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+
+  const wing=new THREE.Mesh(geo,MAT.wing);
+  wing.castShadow=true;
+  wing.receiveShadow=true;
+
+  assembly.add(wing);
+}
+
+createWing(1);
+createWing(-1);
+
+// ENGINES + PROPELLERS
+
+for(const side of [-1,1]){
+
+  const y=side*4.35;
+
+  const engine=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.58,0.58,4.7,20),
+    MAT.engine
+  );
+
+  engine.rotation.z=Math.PI/2;
+  engine.position.set(11.25,y,1.38);
+  assembly.add(engine);
+
+  const prop=new THREE.Group();
+
+  prop.position.set(8.65,y,1.38);
+
+  const bladeGeo=new THREE.BoxGeometry(
+    0.08,1.905,0.22
+  );
+
+  bladeGeo.translate(0,0.9525,0);
+
+  for(let k=0;k<6;k++){
+
+    const blade=new THREE.Mesh(bladeGeo,MAT.prop);
+    blade.rotation.x=k*Math.PI/3;
+    prop.add(blade);
+  }
+
+  assembly.add(prop);
+  propellers.push(prop);
+
+}
+
+// TAIL VERTICAL
+
+const verticalTail=new THREE.Mesh(
+  new THREE.BoxGeometry(3.8,0.15,6.8),
+  MAT.tail
+);
+
+verticalTail.position.set(22,0,4.8);
+verticalTail.rotation.y=-0.55;
+assembly.add(verticalTail);
+
+// HORIZONTAL TAIL
+
+const horizontalTail=new THREE.Mesh(
+  new THREE.BoxGeometry(3.6,9.4,0.25),
+  MAT.tail
+);
+
+horizontalTail.position.set(22,0,8.25);
+assembly.add(horizontalTail);
+
+// LANDING GEAR
+
+function wheel(x,y,z,r){
+
+  const w=new THREE.Mesh(
+    new THREE.CylinderGeometry(r,r,0.22,16),
+    new THREE.MeshStandardMaterial({color:0x151515})
+  );
+
+  w.rotation.x=Math.PI/2;
+  w.position.set(x,y,z);
+
+  assembly.add(w);
+}
+
+wheel(3.1,0.25,-1.95,0.32);
+wheel(12.85,1.85,-1.8,0.48);
+wheel(12.85,-1.85,-1.8,0.48);
+
+// ASSEMBLY ORIENTATION
+
+assembly.position.x=-SPEC.L/2;
+
+const oriented=new THREE.Group();
+oriented.add(assembly);
+
+oriented.rotation.order="YXZ";
+oriented.rotation.y=-Math.PI/2;
+oriented.rotation.x=-Math.PI/2;
+
+oriented.scale.setScalar(0.28);
+
+planeRoot.add(oriented);
+
+// ======================================================
+// 7. FLIGHT STATE
+// ======================================================
+
+const START = new THREE.Vector3(0,48,0);
+
+let speed=26;
+let flying=false;
+
+let currentCommand="IDLE";
+
+const camPos=new THREE.Vector3();
+const camLook=new THREE.Vector3();
+
+function resetFlight(){
+
+  planeRoot.position.copy(START);
+
+  planeRoot.rotation.set(0,0,0,"YXZ");
+
+  speed=26;
+
+  flying=false;
+  currentCommand="IDLE";
+
+  camPos.set(0,53,-18);
+  camLook.set(0,48,12);
+
+  log("Flight reset.");
+}
+
+resetFlight();
+
+// ======================================================
+// 8. CITY COLLISION
+// ======================================================
+
+function hitCity(p){
+
+  for(const b of colliders){
+
+    if(
+      p.x>b.minX-0.6 &&
+      p.x<b.maxX+0.6 &&
+      p.z>b.minZ-0.6 &&
+      p.z<b.maxZ+0.6 &&
+      p.y<b.h+0.6
+    ) return true;
+  }
+
+  return false;
+}
+
+// ======================================================
+// 9. GESTURE INPUT
+// ======================================================
+
+let handModel=null;
+let cameraStream=null;
+let trackerRunning=false;
+
+let gesture="IDLE";
+
+let lastDetection=0;
+
+const smoothed={
+  x:0,
+  y:0
+};
+
+const gestureMap={
+  FORWARD:"Maju",
+  CLIMB:"Naik",
+  DESCEND:"Turun",
+  LEFT:"Belok kiri",
+  RIGHT:"Belok kanan"
+};
+
+// Landmark index:
+//
+// 0 wrist
+// 4 thumb tip
+// 8 index tip
+// 12 middle tip
+// 16 ring tip
+// 20 pinky tip
+
+function fingerExtended(lm,tip,pip){
+
+  return lm[tip].y < lm[pip].y - 0.025;
+}
+
+function classifyHand(lm,handedness){
+
+  const index=fingerExtended(lm,8,6);
+  const middle=fingerExtended(lm,12,10);
+  const ring=fingerExtended(lm,16,14);
+  const pinky=fingerExtended(lm,20,18);
+
+  // Thumb direction is measured horizontally.
+  // MediaPipe handedness helps determine the side.
+
+  const thumb =
+    handedness === "Right"
+    ? lm[4].x < lm[3].x - 0.025
+    : lm[4].x > lm[3].x + 0.025;
+
+  const extended=[index,middle,ring,pinky].filter(Boolean).length;
+
+  // FIST
+
+  if(!index && !middle && !ring && !pinky && !thumb){
+    return "DESCEND";
+  }
+
+  // OPEN PALM
+
+  if(index && middle && ring && pinky && thumb){
+    return "CLIMB";
+  }
+
+  // PINKY ONLY
+
+  if(pinky && !index && !middle && !ring && !thumb){
+    return "LEFT";
+  }
+
+  // THUMB ONLY
+
+  if(thumb && !index && !middle && !ring && !pinky){
+    return "RIGHT";
+  }
+
+  // INDEX ONLY
+
+  if(index && !middle && !ring && !pinky && !thumb){
+    return "FORWARD";
+  }
+
+  return "IDLE";
+}
+
+// ======================================================
+// 10. DRAW LANDMARKS
+// ======================================================
+
+const connections=[
+  [0,1],[1,2],[2,3],[3,4],
+  [0,5],[5,6],[6,7],[7,8],
+  [5,9],[9,10],[10,11],[11,12],
+  [9,13],[13,14],[14,15],[15,16],
+  [13,17],[17,18],[18,19],[19,20],
+  [0,17]
+];
+
+function drawHand(lm){
+
+  const w=canvas.width;
+  const h=canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+
+  ctx.lineWidth=3;
+  ctx.strokeStyle="#35a7ff";
+
+  for(const [a,b] of connections){
+
+    ctx.beginPath();
+    ctx.moveTo(lm[a].x*w,lm[a].y*h);
+    ctx.lineTo(lm[b].x*w,lm[b].y*h);
+    ctx.stroke();
+  }
+
+  for(let i=0;i<lm.length;i++){
+
+    ctx.beginPath();
+    ctx.arc(
+      lm[i].x*w,
+      lm[i].y*h,
+      i===0?6:4,
+      0,
+      Math.PI*2
+    );
+
+    ctx.fillStyle=[4,8,12,16,20].includes(i)
+      ? "#fbbf24"
+      : "#ffffff";
+
+    ctx.fill();
+  }
+}
+
+// ======================================================
+// 11. CAMERA INIT
+// ======================================================
+
+async function initCamera(){
+
+  try{
+
+    if(!navigator.mediaDevices?.getUserMedia){
+      throw new Error(
+        "Kamera membutuhkan HTTPS atau localhost."
+      );
+    }
+
+    $("camPlaceholder").style.display="none";
+
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+
+      video:{
+        facingMode:"user",
+        width:{ideal:1280},
+        height:{ideal:720},
+        frameRate:{ideal:30,max:30}
+      },
+
+      audio:false
+
+    });
+
+    video.srcObject=cameraStream;
+
+    await video.play();
+
+    $("cameraRes").textContent=
+      `${video.videoWidth}x${video.videoHeight}`;
+
+    $("camDot").classList.add("live");
+
+    log("Camera initialized.");
+
+    if(!handModel){
+
+      log("Loading MediaPipe HandLandmarker...");
+
+      const vision=await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+      );
+
+      handModel=await HandLandmarker.createFromOptions(
+        vision,
+        {
+          baseOptions:{
+            modelAssetPath:
+            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+
+            delegate:"GPU"
+          },
+
+          runningMode:"VIDEO",
+          numHands:1
+        }
+      );
+
+      log("MediaPipe hand model ready.");
+    }
+
+    trackerRunning=true;
+
+    $("handStatus").textContent="LIVE";
+
+    startTracking();
+
+  }catch(err){
+
+    log("CAMERA ERROR: "+err.message);
+
+    $("camPlaceholder").style.display="flex";
+
+    $("camPlaceholder").innerHTML=
+      "<b>CAMERA ERROR</b><span>"+err.message+"</span>";
+
+  }
+}
+
+// ======================================================
+// 12. TRACKING LOOP
+// ======================================================
+
+let trackingFrame=false;
+
+function startTracking(){
+
+  if(trackingFrame) return;
+
+  trackingFrame=true;
+
+  function track(){
+
+    if(!trackerRunning){
+
+      trackingFrame=false;
+      return;
+    }
+
+    requestAnimationFrame(track);
+
+    if(
+      video.readyState<2 ||
+      !handModel
+    ) return;
+
+    const now=performance.now();
+
+    if(now-lastDetection<30) return;
+
+    lastDetection=now;
+
+    canvas.width=video.videoWidth;
+    canvas.height=video.videoHeight;
+
+    const result=handModel.detectForVideo(video,now);
+
+    if(result.landmarks?.length){
+
+      const lm=result.landmarks[0];
+
+      drawHand(lm);
+
+      const handedness=
+        result.handednesses?.[0]?.[0]?.categoryName || "Right";
+
+      const newGesture=classifyHand(lm,handedness);
+
+      $("landmarkCount").textContent="21/21";
+
+      $("handStatus").textContent="DETECTED";
+
+      setGesture(newGesture);
+
+      $("cameraHud").innerHTML=
+        `TRACKER: LIVE<br>
+         HAND: DETECTED<br>
+         LANDMARKS: 21/21<br>
+         SIDE: ${handedness}`;
+
+    }else{
+
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      $("landmarkCount").textContent="0/21";
+      $("handStatus").textContent="SEARCHING";
+
+      setGesture("IDLE");
+
+      $("cameraHud").innerHTML=
+        "TRACKER: LIVE<br>HAND: NOT DETECTED<br>WAITING...";
+    }
+  }
+
+  track();
+}
+
+// ======================================================
+// 13. GESTURE COMMAND
+// ======================================================
+
+function setGesture(value){
+
+  if(gesture===value) return;
+
+  gesture=value;
+
+  currentCommand=value;
+
+  $("gesture").textContent=value;
+  $("gestureDisplay").textContent=
+    value==="IDLE" ? "WAITING INPUT" : value;
+
+  if(value!=="IDLE"){
+
+    log("GESTURE -> "+value);
+
+    speak(value);
+  }
+
+}
+
+// ======================================================
+// 14. FLIGHT CONTROL
+// ======================================================
+
+function updateFlight(dt){
+
+  if(!flying) return;
+
+  propellers.forEach(p=>{
+    p.rotation.x+=speed*dt*1.3;
+  });
+
+  let yaw=0;
+  let pitch=0;
+
+  switch(gesture){
+
+    case "FORWARD":
+      break;
+
+    case "CLIMB":
+      pitch=1;
+      break;
+
+    case "DESCEND":
+      pitch=-1;
+      break;
+
+    case "LEFT":
+      yaw=1;
+      break;
+
+    case "RIGHT":
+      yaw=-1;
+      break;
+  }
+
+  // GESTURE ORIENTATION
+
+  planeRoot.rotation.y+=yaw*0.9*dt;
+
+  const targetPitch=
+    THREE.MathUtils.clamp(pitch*0.48,-0.48,0.48);
+
+  const targetRoll=
+    THREE.MathUtils.clamp(-yaw*0.65,-0.65,0.65);
+
+  planeRoot.rotation.x=THREE.MathUtils.lerp(
+    planeRoot.rotation.x,
+    targetPitch,
+    dt*3.5
+  );
+
+  planeRoot.rotation.z=THREE.MathUtils.lerp(
+    planeRoot.rotation.z,
+    targetRoll,
+    dt*4
+  );
+
+  // SPEED
+
+  speed=THREE.MathUtils.lerp(
+    speed,
+    gesture==="FORWARD"?42:26,
+    dt*1.5
+  );
+
+  speed=THREE.MathUtils.clamp(speed,8,68);
+
+  // FORWARD VECTOR
+
+  const forward=new THREE.Vector3(0,0,1)
+    .applyQuaternion(planeRoot.quaternion)
+    .normalize();
+
+  planeRoot.position.addScaledVector(forward,speed*dt);
+
+  // ALTITUDE
+
+  planeRoot.position.y=THREE.MathUtils.clamp(
+    planeRoot.position.y,
+    1,
+    200
+  );
+
+  if(hitCity(planeRoot.position)){
+
+    flying=false;
+
+    log("WARNING: CITY COLLISION");
+
+    speak("DESCEND");
+
+    return;
+  }
+
+  // CHASE CAMERA
+
+  const yawOnly=new THREE.Quaternion()
+    .setFromAxisAngle(
+      new THREE.Vector3(0,1,0),
+      planeRoot.rotation.y
+    );
+
+  const offset=new THREE.Vector3(
+    0,4.2,-14
+  ).applyQuaternion(yawOnly);
+
+  const desiredCam=planeRoot.position.clone()
+    .add(offset);
+
+  desiredCam.y=Math.max(1.5,desiredCam.y);
+
+  const desiredLook=planeRoot.position.clone()
+    .addScaledVector(forward,10)
+    .add(new THREE.Vector3(0,1,0));
+
+  camPos.lerp(
+    desiredCam,
+    1-Math.exp(-8*dt)
+  );
+
+  camLook.lerp(
+    desiredLook,
+    1-Math.exp(-12*dt)
+  );
+
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
+
+  // TELEMETRY
+
+  const heading=(
+    THREE.MathUtils.radToDeg(planeRoot.rotation.y)+360
+  )%360;
+
+  $("speedVal").textContent=speed.toFixed(1);
+  $("altVal").textContent=planeRoot.position.y.toFixed(1);
+  $("altitude").textContent=
+    "ALT: "+planeRoot.position.y.toFixed(1)+" M";
+
+  $("headingVal").textContent=heading.toFixed(0)+"°";
+
+  $("pitchVal").textContent=
+    THREE.MathUtils.radToDeg(planeRoot.rotation.x).toFixed(1)+"°";
+
+  $("rollVal").textContent=
+    THREE.MathUtils.radToDeg(planeRoot.rotation.z).toFixed(1)+"°";
+
+  $("flightHud").innerHTML=
+    `SPEED: ${speed.toFixed(1)} KT<br>
+     ALTITUDE: ${planeRoot.position.y.toFixed(1)} M<br>
+     HEADING: ${heading.toFixed(0)}°<br>
+     CONTROL: ${gesture}`;
+}
+
+// ======================================================
+// 15. BUTTONS
+// ======================================================
+
+$("startCam").onclick=initCamera;
+
+$("stopCam").onclick=()=>{
+
+  trackerRunning=false;
+
+  if(cameraStream){
+
+    cameraStream.getTracks().forEach(track=>{
+      track.stop();
+    });
+
+    cameraStream=null;
+  }
+
+  video.srcObject=null;
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  $("camPlaceholder").style.display="flex";
+  $("camPlaceholder").innerHTML=
+    "<b>HAND TRACKING VIEWPORT</b><span>Camera stopped.</span>";
+
+  $("camDot").classList.remove("live");
+
+  $("handStatus").textContent="STOPPED";
+
+  $("landmarkCount").textContent="0/21";
+
+  setGesture("IDLE");
+
+  log("Camera stopped.");
+};
+
+$("startSim").onclick=()=>{
+
+  flying=!flying;
+
+  $("simState").textContent=
+    flying?"FLIGHT ACTIVE":"EDIT MODE";
+
+  $("simDot").classList.toggle("live",flying);
+
+  log(flying?"Flight started.":"Flight paused.");
+};
+
+$("reset").onclick=resetFlight;
+
+// ======================================================
+// 16. LANDSCAPE & FULLSCREEN
+// ======================================================
+
+$("landscape").onclick=async()=>{
+
+  try{
+
+    if(screen.orientation?.lock){
+      await screen.orientation.lock("landscape");
+      log("Landscape orientation requested.");
+    }else{
+      log("Orientation lock is not supported.");
+    }
+
+  }catch(err){
+
+    log("Landscape: "+err.message);
+  }
+};
+
+$("fullscreen").onclick=async()=>{
+
+  try{
+
+    if(!document.fullscreenElement){
+
+      await document.documentElement.requestFullscreen();
+
+      if(screen.orientation?.lock){
+        await screen.orientation.lock("landscape").catch(()=>{});
+      }
+
+    }else{
+
+      await document.exitFullscreen();
+    }
+
+  }catch(err){
+
+    log("Fullscreen: "+err.message);
+  }
+};
+
+// ======================================================
+// 17. DOCK TABS
+// ======================================================
+
+document.querySelectorAll(".tab").forEach(tab=>{
+
+  tab.onclick=()=>{
+
+    document.querySelectorAll(".tab").forEach(t=>
+      t.classList.remove("active")
+    );
+
+    document.querySelectorAll(".tab-content").forEach(c=>
+      c.classList.remove("active")
+    );
+
+    tab.classList.add("active");
+
+    $(tab.dataset.tab).classList.add("active");
+  };
+});
+
+// ======================================================
+// 18. RESIZE
+// ======================================================
+
+function resize(){
+
+  const w=simCanvas.clientWidth;
+  const h=simCanvas.clientHeight;
+
+  if(!w||!h) return;
+
+  renderer.setSize(w,h,false);
+
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+}
+
+new ResizeObserver(resize).observe(simCanvas.parentElement);
+
+// ======================================================
+// 19. MAIN LOOP
+// ======================================================
+
+const clock=new THREE.Clock();
+
+let frames=0;
+let fpsTimer=0;
+
+function animate(){
+
+  requestAnimationFrame(animate);
+
+  const dt=Math.min(clock.getDelta(),0.05);
+
+  updateFlight(dt);
+
+  renderer.render(scene,camera);
+
+  frames++;
+  fpsTimer+=dt;
+
+  if(fpsTimer>=1){
+
+    $("fps").textContent="FPS: "+frames;
+
+    frames=0;
+    fpsTimer=0;
+  }
+}
+
+resize();
+animate();
+
+log("SUPRIYADI FLIGHT ENGINE initialized.");
+log("Three.js renderer ready.");
+log("N250 aircraft model assembled.");
+log("Waiting for camera initialization.");
+
+</script>
+
+</body>
+</html>
